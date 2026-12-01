@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mastering Chess — Shaxmat akademiyasi</title>
+<script src="https://telegram.org/js/telegram-web-app.js?64"></script>
+<style>
+:root{--bg:#f6f3ec;--panel:#fffdf8;--ink:#14213d;--mut:#6b7280;--gold:#a9843a;--lt:#ead9b5;--dk:#a98b5f;--line:#e2dccd;--sel:#c9a94a88;--mv:#2f7d5b88;--safe-t:calc(var(--tg-safe-area-inset-top,env(safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px));--safe-b:calc(var(--tg-safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + var(--tg-content-safe-area-inset-bottom,0px))}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1226;--panel:#131c36;--ink:#f1ece0;--mut:#9aa4b8;--gold:#c9a94a;--lt:#c9b88f;--dk:#6e5a3a;--line:#243050}}
+:root[data-theme="dark"]{--bg:#0b1226;--panel:#131c36;--ink:#f1ece0;--mut:#9aa4b8;--gold:#c9a94a;--lt:#c9b88f;--dk:#6e5a3a;--line:#243050}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,"Times New Roman",serif;padding:calc(12px + var(--safe-t)) 12px calc(12px + var(--safe-b))}
+h1{font-size:20px;margin:0 0 2px;letter-spacing:.5px}h1 span{color:var(--gold)}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px;font-family:system-ui,sans-serif}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:1100px;margin:auto}
+@media(min-width:900px){.app{grid-template-columns:auto 360px;align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.bw{display:flex;gap:8px}
+#bar{width:16px;border-radius:4px;overflow:hidden;background:#222;position:relative;border:1px solid var(--line)}
+#barw{position:absolute;left:0;right:0;bottom:0;background:#f4f0e6;height:50%;transition:height .3s}
+#bwrap{flex:none;position:relative;width:min(92vw - 24px,560px);width:min(calc(100vw - 70px),560px)}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;border:2px solid var(--gold);border-radius:4px;overflow:hidden;user-select:none}
+.sq{min-width:0;min-height:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:min(8.4vw,52px);line-height:1}
+.sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
+.sq.sel{background:var(--sel)!important}.sq.last{box-shadow:inset 0 0 0 100px #e8c54755}
+.sq.chk{box-shadow:inset 0 0 18px 6px #c0392b}
+.sq.mv::after{content:"";width:28%;height:28%;border-radius:50%;background:var(--mv);position:absolute}
+.sq.cap::after{width:88%;height:88%;background:none;border:4px solid var(--mv)}
+.pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}.pb{color:#111;text-shadow:0 0 1px #fff6}
+.co{position:absolute;font:600 9px system-ui;opacity:.65;left:2px;bottom:1px}
+svg#arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button,select{font:13px system-ui,sans-serif;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--gold)}button.pri{background:var(--gold);color:#fff;border-color:var(--gold)}
+#tutor{min-height:120px}#tutor b{color:var(--gold)}
+.tag{display:inline-block;padding:1px 8px;border-radius:12px;font:600 12px system-ui;color:#fff}
+.c0{background:#1f9d6b}.c1{background:#2e9e45}.c2{background:#3b7dd8}.c3{background:#c9a400}.c4{background:#e07b1a}.c5{background:#c0392b}.c6{background:#6b7280}.c7{background:#3b7dd8}.c8{background:#8e44ad}
+#hist{max-height:170px;overflow:auto;font:13px system-ui,sans-serif}#hist span{display:inline-block;margin:2px 6px 2px 0}
+#st{font:12px system-ui;color:var(--mut)}textarea{width:100%;height:60px;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;margin-top:6px}
+.sm{font:12px system-ui;color:var(--mut)}.cd{padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer;font:13px system-ui}.cd:hover{background:var(--bg)}.cd button{padding:2px 8px;font-size:12px;float:right}
+.st summary{cursor:pointer;font-size:16px}.st{margin-bottom:10px}.st ol{padding-left:20px}.st li{margin:5px 0}.st p{margin:8px 0}.st button{margin-top:4px}#sv h2{font-size:18px;margin:6px 0}.by{display:flex;align-items:center;gap:8px;text-align:right;flex:none;font:13px system-ui}.by img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}.mb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;border:2px solid var(--gold);border-radius:4px;overflow:hidden}.mb .sq{font-size:min(6.5vw,40px)}
+button,.sq,.cd,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:600px){body{padding-left:8px;padding-right:8px}.app>.card{padding:8px}#bwrap{width:calc(100vw - 58px)}.bw{gap:6px}#bar{width:12px}.sq{font-size:8.4vw}textarea,select{font-size:16px}.by img{width:40px;height:40px}.by{font-size:12px}h1{font-size:18px}}
+</style></head><body>
+<header style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;max-width:1100px;margin:0 auto"><div style="min-width:0"><h1>MASTERING <span>CHESS</span></h1>
+<div class="sub">Shaxmat akademiyasi · yadro versiyasi: taxta, qoidalar, dvigatel, tahlil va Uzbek murabbiy</div>
+</div><div class="by"><div><span class="sm">Yaratuvchi</span><br><b>Abrorovich Elyor</b></div><img src="data:image/jpeg;base64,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" alt="Abrorovich Elyor"></div></header>
+<div class="row" style="margin:0 auto 10px;max-width:1100px"><button id="t0" class="pri">♟ Doska</button><button id="t1">Strategiyalar</button><button id="t2">Oson strategiyalar</button></div>
+<div class="app">
+<div class="card">
+ <div class="bw"><div id="bar" title="Baholash shkalasi"><div id="barw"></div></div>
+ <div id="bwrap"><div id="board"></div><svg id="arr" viewBox="0 0 8 8"></svg></div></div>
+ <div class="row">
+  <button id="bUndo">↶ Qaytarish</button><button id="bRedo">↷ Oldinga</button>
+  <button id="bFlip">⇅ Aylantirish</button><button id="bNew">Yangi o‘yin</button>
+  <button id="bHint" class="pri">Maslahat</button><button id="bTheme">◐ Mavzu</button>
+ </div>
+ <div id="st" style="margin-top:8px">Dvigatel yuklanmoqda…</div>
+</div>
+<div>
+ <div class="card"><div class="row" style="margin:0 0 8px"><label class="sm">Murabbiy rejimi:
+  <select id="mode"><option value="g">A — Yo‘naltirilgan</option><option value="s">B — Sokratik</option><option value="p">C — Professional</option></select></label>
+  <label class="sm">Maslahat darajasi: <select id="lvl"><option value="0">Eng yaxshi</option><option value="1">A’lo</option><option value="2">Yaxshi</option><option value="3">Noaniq (oddiy inson)</option></select></label> <label class="sm">Variantlar: <select id="mpv"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label> <label class="sm">Men: <select id="side"><option value="w">Oq</option><option value="b">Qora</option></select></label> <label class="sm">Chuqurlik: <select id="dep"><option>8</option><option selected>12</option><option>16</option></select></label></div>
+  <div id="tutor">Tomonni tanlang (Oq yoki Qora). O‘z yurishlaringizni ham, raqibning yurishlarini ham doskada kiriting: men ikkalasini ham baholayman va navbatingiz kelganda eng yaxshi yurishni maslahat beraman.</div></div>
+ <div class="card" style="margin-top:12px"><b>Nomzod yurishlar</b> <span class="sm">— birini bosing: doskada ko‘rsatiladi</span><div id="cands"></div></div>
+ <div class="card" style="margin-top:12px"><b>Yurishlar tarixi</b><div id="hist"></div></div>
+ <div class="card" style="margin-top:12px"><b>FEN / PGN</b>
+  <textarea id="io" spellcheck="false"></textarea>
+  <div class="row"><button id="lFen">FEN yuklash</button><button id="lPgn">PGN yuklash</button><button id="eFen">FEN olish</button><button id="ePgn">PGN olish</button></div></div>
+</div></div>
+<div id="sv" style="display:none;max-width:1100px;margin:auto"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const G=new Chess();let flip=false,sel=null,redo=[],cls=[],plies=[],loss=[],cache={},eng=null,run=null,hintMv=null;
+const PC={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
+const CL=[["Eng yaxshi",0],["A’lo",1],["Yaxshi",2],["Noaniqlik",3],["Xato",4],["Qo‘pol xato",5],["Muhim yurish (Great) !",7],["Ajoyib (Brilliant) !!",8]];
+const VAL={p:1,n:3,b:3,r:5,q:9,k:0};let hintCol="#1f9d6b";const COL={0:"#1f9d6b",1:"#2e9e45",2:"#3b7dd8",3:"#c9a400",4:"#e07b1a",5:"#c0392b",7:"#3b7dd8"};
+const W=cp=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
+const key=f=>f.split(" ").slice(0,4).join(" "),mine=()=>$("#side").value,sq=(r,f)=>"abcdefgh"[f]+(8-r);
+function mat(fen,col){const c=new Chess(fen);let s=0;for(const r of c.board())for(const p of r)if(p)s+=VAL[p.type]*(p.color===col?1:-1);return s}
+function matPv(fen,pv,col){const c=new Chess(fen);for(const u of pv.split(" ").slice(0,4)){if(!c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}))break}return mat(c.fen(),col)}
+function uciSan(fen,u){if(!u||u==="(none)")return"";const c=new Chess(fen);const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});return m?m.san:u}
+function pvSan(fen,pv,n){const c=new Chess(fen),o=[];for(const u of pv.split(" ").slice(0,n)){const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;o.push(m.san)}return o.join(" ")}
+function render(){
+ const b=$("#board");b.innerHTML="";const bd=G.board(),h=G.history({verbose:true}),lm=h[h.length-1];
+ const leg=sel?G.moves({square:sel,verbose:true}):[];
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+  const r=flip?7-i:i,f=flip?7-j:j,n=sq(r,f),p=bd[r][f],d=document.createElement("div");
+  d.className="sq "+((r+f)%2?"d":"l");
+  if(sel===n)d.classList.add("sel");
+  if(lm&&(lm.from===n||lm.to===n))d.classList.add("last");
+  const m=leg.find(x=>x.to===n);if(m)d.classList.add("mv"),m.captured&&d.classList.add("cap");
+  if(p){const s=document.createElement("span");s.className=p.color==="w"?"pw":"pb";s.textContent=PC[p.type];d.append(s);
+   if(p.type==="k"&&p.color===G.turn()&&G.in_check())d.classList.add("chk")}
+  if(j===0){const c=document.createElement("i");c.className="co";c.textContent=8-r;c.style.top="1px";c.style.bottom="auto";d.append(c)}
+  if(i===7){const c=document.createElement("i");c.className="co";c.textContent="abcdefgh"[f];c.style.left="auto";c.style.right="2px";d.append(c)}
+  d.onclick=()=>click(n);b.append(d)}
+ drawArrow();hist();
+}
+function click(n){const p=G.get(n);
+ if(sel&&G.moves({square:sel,verbose:true}).find(x=>x.to===n)){play(sel,n);return}
+ sel=(p&&p.color===G.turn())?n:null;render()}
+function play(from,to){
+ const fb=G.fen(),mover=G.turn(),mv=G.move({from,to,promotion:"q"});if(!mv)return;
+ sel=null;redo=[];hintMv=null;
+ const i=G.history().length-1;plies.length=cls.length=loss.length=i;
+ plies[i]={fb,fa:G.fen(),mover,san:mv.san,uci:from+to+(mv.promotion||""),matB:mat(fb,mover)};cls[i]=null;
+ render();update();pump();
+ if(!eng)say(G.game_over()?endCheck():"Dvigatel yo‘q: yurish baholanmaydi.")}
+function endCheck(){let t="";
+ if(G.in_checkmate())t="Mat! "+(G.turn()==="w"?"Qora":"Oq")+" g‘alaba qozondi.";
+ else if(G.in_stalemate())t="Pat (stalemate) — durang.";
+ else if(G.in_draw())t="Durang.";
+ return t?"<b>"+t+"</b>":""}
+function say(h){$("#tutor").innerHTML=h}
+function hist(){const h=G.history();let s="";
+ h.forEach((m,i)=>{const c=cls[i];const lab=(i%2?"":(i/2+1|0)+". ");
+  s+=`<span>${lab}${m}${c!=null?` <i class="tag c${CL[c][1]}">${CL[c][0]}</i>`:""}</span>`});
+ $("#hist").innerHTML=s||"<span class='sm'>Hali yurish yo‘q</span>";$("#hist").scrollTop=1e5}
+function drawArrow(){const a=$("#arr");a.innerHTML="";if(!hintMv)return;
+ const xy=n=>{let f="abcdefgh".indexOf(n[0]),r=8-+n[1];if(flip){f=7-f;r=7-r}return[f+.5,r+.5]};
+ const[x1,y1]=xy(hintMv.slice(0,2)),[x2,y2]=xy(hintMv.slice(2,4));
+ a.innerHTML=`<defs><marker id="h" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4z" fill="${hintCol}"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hintCol}" stroke-width=".16" opacity=".85" marker-end="url(#h)"/>`}
+/* ---- ENGINE: sequential queue + cache; every position gets analysed ---- */
+function initEngine(){try{
+ const url="https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js";
+ eng=new Worker(URL.createObjectURL(new Blob(["importScripts('"+url+"');"],{type:"application/javascript"})));
+ eng.onmessage=onMsg;eng.onerror=fail;
+ eng.postMessage("uci");eng.postMessage("setoption name MultiPV value 2");eng.postMessage("isready");
+ $("#st").textContent="Stockfish ishga tushirildi.";update();pump()}catch(e){fail()}}
+function fail(){eng=null;run=null;$("#st").textContent="Dvigatel yuklanmadi — taxta ishlaydi, lekin baholash yo‘q. (Tarmoq/CSP cheklovi bo‘lishi mumkin.)"}
+function nextFen(){const w=[G.fen()];
+ for(let i=plies.length-1;i>=0;i--)if(plies[i]&&cls[i]==null)w.push(plies[i].fa,plies[i].fb);
+ return w.find(f=>!cache[key(f)])}
+function pump(){if(!eng||run)return;const f=nextFen();if(!f)return;
+ const c=new Chess(f);
+ if(c.game_over()){cache[key(f)]={cp:c.in_checkmate()?-10000:0,cp2:null,best:"",bestSan:"",pv:"",d:0};update();return pump()}
+ run={fen:f,cp:0,cp2:null,d:0,pv:"",N:NN()};eng.postMessage("setoption name MultiPV value "+run.N);eng.postMessage("position fen "+f);eng.postMessage("go depth "+$("#dep").value);
+ if(f===G.fen())$("#st").textContent="Tahlil davom etmoqda…"}
+function onMsg(e){const l=typeof e.data==="string"?e.data:"";if(!run)return;let m;
+ if(l.startsWith("info")&&(m=l.match(/ depth (\d+).* score (cp|mate) (-?\d+).* pv (.+)/))){
+  const mp=+((l.match(/ multipv (\d+)/)||[0,1])[1]),sc=m[2]==="cp"?+m[3]:(+m[3]>0?10000-+m[3]:-10000-+m[3]);
+  (run.L=run.L||{})[mp]={cp:sc,pv:m[4]};if(mp===2)run.cp2=sc;if(mp>1)return;
+  run.d=+m[1];run.cp=sc;run.pv=m[4];if(run.fen===G.fen())bar(run.fen,sc,run.d,true)}
+ if(l.startsWith("bestmove")){const r=run;run=null;const best=l.split(" ")[1];
+  if(r.N===NN())cache[key(r.fen)]={cp:r.cp,cp2:r.cp2,best,bestSan:uciSan(r.fen,best),pv:r.pv,d:r.d,L:r.L};update();pump()}}
+function bar(fen,cp,d,live){const w=fen.split(" ")[1]==="w"?cp:-cp;
+ $("#barw").style.height=Math.max(3,Math.min(97,W(w)))+"%";
+ $("#st").textContent=(live?"Tahlil… ":"Tahlil tayyor · ")+"chuqurlik "+d+" · baho "+(Math.abs(w)>9000?"mat":(w/100>0?"+":"")+(w/100).toFixed(2))+" (oq nuqtai nazaridan; bu g‘alaba ehtimoli emas)"}
+function update(){
+ plies.forEach((p,i)=>{if(!p||cls[i]!=null)return;const a=cache[key(p.fb)],b=cache[key(p.fa)];if(!a||!b)return;
+  const ls=W(a.cp)-W(-b.cp),wb=W(a.cp),wa=W(-b.cp);
+  let c=p.uci===a.best||ls<=0.3?0:ls<3?1:ls<8?2:ls<15?3:ls<30?4:5;
+  if(ls<=2){const drop=p.matB-matPv(p.fa,b.pv,p.mover);
+   if(drop>=3&&wb<85&&wa>=45)c=7;else if(c===0&&a.cp2!=null&&wb<97&&wb-W(a.cp2)>=15)c=6}
+  cls[i]=c;loss[i]=ls});
+ hist();hintMv=null;hintCol="#1f9d6b";
+ const cc=cache[key(G.fen())],n=plies.length-1;let t="";
+ if(n>=0&&plies[n]&&cls[n]!=null)t+=explain(n)+"<hr>";
+ if(G.game_over())t+=endCheck();else if(cc)t+=advice(cc);else if(eng)t+="Tahlil davom etmoqda…";
+ if(t)say(t);drawArrow();if(cc)bar(G.fen(),cc.cp,cc.d,false);cands()}
+function NN(){return Math.max(+$("#mpv").value,+$("#lvl").value?5:0)}
+function pickLine(cc){const L=cc.L;if(!L||!L[1])return null;const t=+$("#lvl").value,top=L[1].cp;let bk=1,bd=99,bc=0;
+ for(let k=1;L[k];k++){const ls=W(top)-W(L[k].cp),c=ls<=0.3?0:ls<3?1:ls<8?2:ls<15?3:ls<30?4:5,d=Math.abs(c-t)+(c>3?20:0);if(d<bd){bd=d;bk=k;bc=c}}
+ const u=L[bk].pv.split(" ")[0];return{u,c:bc,san:uciSan(G.fen(),u),pv:pvSan(G.fen(),L[bk].pv,6)}}
+function ev(fen,cp){const w=fen.split(" ")[1]==="w"?cp:-cp;return Math.abs(w)>9000?"mat":(w>0?"+":"")+(w/100).toFixed(2)}
+function cands(){
+ const f=G.fen(),cc=cache[key(f)],el=$("#cands");
+ if(G.game_over()){el.innerHTML="<span class='sm'>O‘yin tugadi.</span>";return}
+ if(!cc||!cc.L||!cc.L[1]){el.innerHTML="<span class='sm'>Tahlil kutilmoqda…</span>";return}
+ const L=cc.L,top=L[1].cp,n=+$("#mpv").value;let h="";
+ for(let k=1;k<=n&&L[k];k++){
+  const u=L[k].pv.split(" ")[0],ls=W(top)-W(L[k].cp);
+  let c=ls<=0.3?0:ls<3?1:ls<8?2:ls<15?3:ls<30?4:5;
+  if(k===1&&L[2]&&W(top)<97&&W(top)-W(L[2].cp)>=15)c=6;
+  const san=uciSan(f,u),pv=pvSan(f,L[k].pv,5);
+  h+=`<div class="cd" data-u="${u}" data-c="${c}" data-s="${san}" data-v="${pv}"><b>${k}.</b> ${san} <i class="tag c${CL[c][1]}">${CL[c][0]}</i> <span class="sm">${ev(f,L[k].cp)}</span> <button>▶ Yurish</button><div class="sm">${pv}</div></div>`}
+ el.innerHTML=h}
+function advice(cc){const mode=$("#mode").value;
+ if(G.turn()===mine()&&mode!=="s"&&+$("#lvl").value>0){const pl=pickLine(cc);if(pl){hintMv=pl.u;hintCol=COL[CL[pl.c][1]];
+  return `<b>Sizning navbatingiz.</b> Tanlangan daraja bo‘yicha tavsiya: <b>${pl.san}</b> <i class="tag c${CL[pl.c][1]}">${CL[pl.c][0]}</i><br><span class="sm">Variant: ${pl.pv} · dvigatelning eng yaxshisi: ${cc.bestSan}</span>`}}
+ if(G.turn()===mine()){
+  if(mode==="s")return "<b>Sizning navbatingiz.</b> Nomzod yurishlarni o‘zingiz o‘ylab ko‘ring; tayyor bo‘lsangiz «Maslahat» tugmasini bosing.";
+  hintMv=cc.best;
+  return `<b>Sizning navbatingiz.</b> Tavsiya: <b>${cc.bestSan}</b> (yashil strelka).`+(mode==="p"?`<br><span class="sm">Asosiy variant: ${pvSan(G.fen(),cc.pv,6)} · chuqurlik ${cc.d}</span>`:"")}
+ return `<b>Raqibning navbati.</b> Raqib yurishini doskada kiriting, men uni baholayman. Dvigatel nuqtai nazaridan raqib uchun eng kuchli yurish: <b>${cc.bestSan}</b>.`}
+function explain(i){const p=plies[i],c=cls[i],ls=loss[i],mode=$("#mode").value,me=p.mover===mine(),bs=cache[key(p.fb)].bestSan;
+ let t=`${me?"Siz":"Raqib"} <b>${p.san}</b> yurdi — <span class="tag c${CL[c][1]}">${CL[c][0]}</span><br>`;
+ if(c===7)t+=me?"Ajoyib! Siz figura qurbon qildingiz va dvigatel bu g‘oyani tasdiqlaydi.":"Raqib ajoyib qurbonlik qildi — bu juda kuchli g‘oya.";
+ else if(c===6)t+=me?"Muhim topilma: bu yagona kuchli yurish edi, boshqa variantlar ancha yomonroq.":"Raqib faqat shu yagona kuchli yurishni topdi.";
+ else if(c===0)t+=me?"Bu dvigatel tanlagan yurish bilan mos keladi. Yaxshi qaror!":"Raqib eng kuchli yurishni tanladi.";
+ else if(me){
+  if(mode==="s"&&c>=3)t+=`Bu yurishdan so‘ng pozitsiya ${ls.toFixed(0)}% ga yomonlashdi. Savol: raqib hozir qaysi donangizga tahdid solmoqda?`;
+  else t+=`Eng yaxshisi <b>${bs}</b> edi. Baho ${ls.toFixed(1)}% ga o‘zgardi.`+(c>=3?" Yurishdan oldin raqibning javob yurishlarini tekshiring.":"")}
+ else t+=c>=3?`Raqib xato qildi: uning pozitsiyasi ${ls.toFixed(0)}% ga yomonlashdi. Uning uchun eng yaxshisi <b>${bs}</b> edi. Bu sizga imkoniyat!`:`Raqib uchun eng yaxshisi <b>${bs}</b> edi (farq ${ls.toFixed(1)}%).`;
+ return t}
+/* ---- UI ---- */
+$("#bUndo").onclick=()=>{const m=G.undo();if(m){redo.push({m,p:plies.pop(),c:cls.pop(),l:loss.pop()});sel=null;hintMv=null;render();update();pump()}};
+$("#bRedo").onclick=()=>{const x=redo.pop();if(x){G.move(x.m);plies.push(x.p);cls.push(x.c);loss.push(x.l);render();update();pump()}};
+$("#bFlip").onclick=()=>{flip=!flip;render()};
+$("#cands").onclick=e=>{const r=e.target.closest(".cd");if(!r)return;const u=r.dataset.u;
+ if(e.target.closest("button")){play(u.slice(0,2),u.slice(2,4));return}
+ const c=+r.dataset.c;hintMv=u;hintCol=COL[CL[c][1]];drawArrow();
+ say(`<b>${r.dataset.s}</b> — <span class="tag c${CL[c][1]}">${CL[c][0]}</span><br>Variant: ${r.dataset.v}`)};
+$("#mpv").onchange=()=>{cache={};update();pump()};
+$("#lvl").onchange=()=>{cache={};update();pump()};
+$("#side").onchange=()=>{flip=mine()==="b";hintMv=null;render();update()};
+$("#bNew").onclick=()=>{G.reset();cls=[];plies=[];loss=[];redo=[];sel=null;hintMv=null;render();update();pump()};
+$("#bHint").onclick=()=>{const cc=cache[key(G.fen())];if(cc&&cc.best){const pl=pickLine(cc);if(pl&&+$("#lvl").value>0){hintMv=pl.u;hintCol=COL[CL[pl.c][1]];drawArrow();say(`Daraja: <b>${CL[pl.c][0]}</b>. Tavsiya: <b>${pl.san}</b> (eng yaxshisi: ${cc.bestSan}).`);return}hintCol=COL[0];hintMv=cc.best;drawArrow();say(`Dvigatel tavsiyasi: <b>${cc.bestSan}</b>. Avval o‘zingiz nima uchun bu yurish kuchli ekanini o‘ylab ko‘ring.`)}else say("Tahlil hali tugamadi yoki dvigatel mavjud emas.")};
+$("#bTheme").onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue("--bg").trim()==="#0b1226";r.dataset.theme=d?"light":"dark"};
+$("#eFen").onclick=()=>$("#io").value=G.fen();$("#ePgn").onclick=()=>$("#io").value=G.pgn();
+$("#lFen").onclick=()=>{if(G.load($("#io").value.trim())){cls=[];plies=[];loss=[];redo=[];render();update();pump()}else say("FEN noto‘g‘ri.")};
+$("#lPgn").onclick=()=>{if(G.load_pgn($("#io").value)){
+ try{const mv=G.history({verbose:true}),t=new Chess();plies=[];cls=[];loss=[];
+  mv.forEach((m,i)=>{const fb=t.fen(),mover=t.turn();t.move(m.san);plies[i]={fb,fa:t.fen(),mover,san:m.san,uci:m.from+m.to+(m.promotion||""),matB:mat(fb,mover)};cls[i]=null})}catch(e){plies=[];cls=[]}
+ redo=[];render();update();pump()}else say("PGN noto‘g‘ri.")};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;if(e.key==="ArrowLeft")$("#bUndo").click();if(e.key==="ArrowRight")$("#bRedo").click();if(e.key==="f")$("#bFlip").click()});
+
+const STR=[
+{t:"1. Markazni egallash",g:"d4, e4, d5, e5 kataklarini nazorat qilish. Markazdagi donalar taxtaning ikkala tomoniga tez yetib boradi.",
+ s:["Birinchi yurishlarda e4 yoki d4 piyodasini suring.","Otlarni f3 va c3 (qora uchun f6 va c6) kabi markazga qaragan kataklarga chiqaring.","Rakib markazga piyoda qo‘ysa, uni piyoda almashuvi yoki figura hujumi bilan sinab ko‘ring.","Markazni faqat piyoda bilan emas, figuralar bilan ham kuzatib turing."],
+ e:"Chetdagi (a va h) piyodalarni ortiqcha surib, markazni rakibga berib qo‘yish.",l:"e4 e5 Nf3 Nc6 d4 exd4 Nxd4"},
+{t:"2. Figuralarni rivojlantirish",g:"Barcha donalarni tezroq o‘yinga kiritish: o‘yin boshida faol donalar ko‘p bo‘lgan tomon ustun bo‘ladi.",
+ s:["Avval otlarni, keyin fillarni chiqaring.","Boshlanishda bitta figura bilan ikki marta yurmang (aniq sabab bo‘lmasa).","Farzinni erta chiqarmang: rakib figuralari uni haydab, vaqt yutadi.","Har yurishda savol bering: bu yurish yangi figurani ishga tushiryaptimi?"],
+ e:"Farzin bilan erta hujum qilish va rivojlanmagan figuralarni qoldirish.",l:"e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O"},
+{t:"3. Shoh xavfsizligi va rokirovka",g:"Shohni markazdan chiqarib, piyodalar ortida xavfsiz joylashtirish va ruxni o‘yinga kiritish.",
+ s:["Ot va filni chiqargach, taxminan 10-yurishgacha rokirovka qiling.","Rokirovkadan keyin f, g, h piyodalarini keraksiz surmang: ular shohning qalqoni.","Shoh yaqinidagi ochiq vertikal va diagonallarga e’tibor bering.","Rakib shohiga hujum qilishdan oldin o‘z shohingiz xavfsizligini tekshiring."],
+ e:"Shohni markazda qoldirib, ochiq vertikal ochilgach hujumga uchrash.",l:"e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 O-O"},
+{t:"4. Forpost (outpost) — otning tayanch katagi",g:"Rakib piyodasi hujum qila olmaydigan, o‘z piyodangiz himoya qilgan katakka (masalan d5 yoki e5) ot qo‘yish.",
+ s:["Rakib piyodalarining qaysi kataklarni endi nazorat qila olmasligini toping.","Shu katakni o‘z piyodangiz bilan himoyalang.","Otni o‘sha katakka olib boradigan yo‘lni (2–3 yurish) hisoblang.","Forpostdagi otni oson almashtirmang: u ko‘pincha rakib fillaridan kuchliroq bo‘ladi."],
+ e:"Forpostdagi otni sababsiz almashtirib, ustunlikni yo‘qotish.",l:""},
+{t:"5. Piyoda tuzilishi",g:"Piyoda tuzilishining kuchli va zaif tomonlarini tushunib, shunga mos reja tuzish.",
+ s:["Rakibning yakkalangan (yonida piyodasi yo‘q) va ikkilangan (bir vertikalda ikkita) piyodalarini zaif nuqta sifatida belgilang.","Shu zaif piyodalarga figuralar bilan bosim o‘tkazing.","O‘z tuzilishingizni buzadigan almashuvlardan saqlaning.","O‘tuvchi piyoda (qarshisida rakib piyodasi yo‘q) ni figuralar bilan qo‘llab-quvvatlab ilgari suring."],
+ e:"Piyodalarni e’tiborsiz almashtirib, o‘z tuzilishini zaiflashtirish.",l:""},
+{t:"6. Ochiq vertikalda rux",g:"Ruxlar piyodasiz (ochiq) vertikallarda eng kuchli bo‘ladi.",
+ s:["Piyodasiz vertikalni toping.","Ruxni shu vertikalga qo‘ying va ikkinchi ruxni ham u yerga keltiring.","Ruxlar bilan rakib chizig‘iga (7-gorizontal) kirishga harakat qiling.","Ruxni o‘z piyodalaringiz ortida yopiq holda qoldirmang."],
+ e:"Ruxlarni rokirovkadan keyin burchakda harakatsiz qoldirish.",l:""},
+{t:"7. Almashuv strategiyasi",g:"Almashuvlarni tasodifan emas, rejaga mos ravishda qilish.",
+ s:["Moddiy ustun bo‘lsangiz, oddiy almashuvlarni qidiring.","Orqada bo‘lsangiz, almashuvdan saqlaning va pozitsiyani murakkablashtiring.","Rakibning eng faol figurasini almashtirishga harakat qiling.","Almashuvdan oldin natijaviy pozitsiyani tekshiring: kim qaysi donani yo‘qotadi?"],
+ e:"Aniq maqsadsiz, shunchaki «qo‘lga kelgani» uchun almashtirish.",l:""},
+{t:"8. Profilaktika — rakib rejasini to‘xtatish",g:"Rakib nima qilmoqchi ekanini oldindan aniqlab, uni to‘sish.",
+ s:["Har yurishdan oldin so‘rang: rakib nimani xohlaydi?","Uning eng yaxshi yurishini toping.","Uni qiyinlashtiradigan, o‘zingizga ham foydali yurishni tanlang.","Faqat zarur bo‘lsa, sof himoya yurishi qiling."],
+ e:"Faqat o‘z rejasiga qarab, rakibning aniq tahdidini ko‘rmaslik.",l:""},
+{t:"9. Endshpilda shoh faol",g:"Farzinlar almashgach, shoh kuchli figuraga aylanadi.",
+ s:["Farzinlar almashgach, shohni markazga olib chiqing.","O‘tuvchi piyodani to‘xtatish yoki qo‘llab-quvvatlash uchun shohni yaqinlashtiring.","Qarama-qarshilik (opposition): shohlar orasida bitta katak bo‘lsa, navbat kimda bo‘lmasa, o‘sha yaxshi.","Rux endshpilida ruxni o‘tuvchi piyodaning orqasiga qo‘ying."],
+ e:"Shohni burchakda qoldirib, rakib shohiga markazni berish.",l:""}
+];
+const EASY=[
+{t:"1. Har yurishdan oldin 3 savol",g:"Eng ko‘p uchraydigan xatolar — dona yo‘qotish. Shu 3 savol ko‘pini oldini oladi.",
+ s:["Rakibning oxirgi yurishi nimaga tahdid solmoqda?","Mening donalarimdan qaysi biri himoyasiz yoki hujum ostida?","Rakibning himoyasiz donasi bormi?","Yurishdan keyin rakib meni nima bilan «jazolashi» mumkin?"],
+ e:"Faqat o‘z rejasiga qarab, rakibning oxirgi yurishini tekshirmaslik.",l:""},
+{t:"2. Eng oddiy ochilish rejasi",g:"Boshlovchi uchun eslab qolish oson, xavfsiz reja.",
+ s:["1-yurish: e4 (markazga piyoda).","2-yurish: Nf3 (ot).","3-yurish: Bc4 (fil).","4-yurish: O-O (rokirovka), keyin d3 va qolgan donalar."],
+ e:"Ochilishni yodlab, rakib boshqacha yursa nima qilishni bilmaslik. Printsiplarga tayaning.",l:"e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 d6"},
+{t:"3. Dona qiymati va almashuv hisobi",g:"Almashuvdan oldin ballarni solishtirish.",
+ s:["Qiymatlar: piyoda 1, ot 3, fil 3, rux 5, farzin 9.","Almashuvdan oldin siz olasiz va yo‘qotasiz: ikkala yig‘indini hisoblang.","Rux (5) ni ot (3) ga almashtirish taxminan 2 ball yo‘qotish.","Mat yoki kuchli hujum bo‘lsa, ballar ikkinchi o‘ringa o‘tadi."],
+ e:"Farzinni 3–5 ballik donaga almashtirib qo‘yish.",l:""},
+{t:"4. Himoyasiz donalarni qidiring",g:"Rakib donalari orasidan hech kim himoya qilmayotganini toping.",
+ s:["Rakibning har bir donasiga qarang: uni boshqa dona himoya qilyaptimi?","Himoyasiz dona bo‘lsa, unga hujum qiladigan yurishni qidiring.","O‘z donalaringiz uchun ham shu tekshiruvni qiling.","Bir yurish bilan ikki donaga hujum qilish (vilka) imkoniyatini ko‘ring."],
+ e:"O‘zining himoyasiz donasini ko‘rmasdan yurish qilish.",l:""},
+{t:"5. Skolyarniy mat va undan himoya",g:"4 yurishlik tuzoqni bilish: ham hujum qilish, ham undan saqlanish uchun.",
+ s:["Tuzoq: 1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6?? 4.Qxf7# (mat).","Himoya: farzin h5 ga chiqsa, ...Nc6 qiling va f7 piyodasini himoyalang (masalan ...g6 yoki ...Qe7).","Hujumda: bu usul kuchli rakibga o‘tmaydi, o‘ylamasdan farzinni erta chiqarmang.","Doskada ko‘rsatish tugmasi tuzoqning mat yurishigacha o‘ynaydi."],
+ e:"f7 piyodasini bir o‘zi himoyasiz deb e’tiborsiz qoldirish.",l:"e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7"},
+{t:"6. Bir yurish — bir maqsad",g:"Har yurish aniq foyda keltirishi kerak.",
+ s:["Yurishdan oldin foydani nomlang: rivojlantirish, tahdid, himoya yoki rokirovka.","Maqsadsiz piyoda yurishlarini kamaytiring.","Bir figurani ikki marta yurdirsangiz, sababi aniq bo‘lsin.","Shubha bo‘lsa, eng yomon joylashgan figurangizni yaxshilang."],
+ e:"«Nima qilishni bilmadim» deb tasodifiy yurish.",l:""}
+];
+STR[0].d={"g": [["e4", "Piyoda markazga chiqdi: d5 va f5 ga ta’sir qiladi, fil va farzinga yo‘l ochadi."], ["e5", "Qora ham markazni oladi."], ["Nf3", "Ot markazdagi e5 ga hujum qilmoqda."], ["Nc6", "Qora e5 ni himoyaladi."], ["d4", "Ikkinchi markaz piyodasi: markaz kengaymoqda."], ["exd4", "Qora piyodani oldi."], ["Nxd4", "Ot markazga qaytdi: faol va kuchli joy."]], "b": [["a3", "Chetdagi piyoda: markazga ta’siri yo‘q."], ["e5", "Qora markazni oladi."], ["h3", "Yana chet piyodasi: vaqt yo‘qotildi."], ["d5", "Qora ikkala markaz piyodasiga ega: katta ustunlik."], ["a4", "Oq hamon markazga hech narsa qilmadi."], ["Nf6", "Qora faol rivojlanmoqda, oq orqada qoldi."]]};
+STR[1].d={"g": [["e4", "Markaz piyodasi."], ["e5", "Qora javob berdi."], ["Nf3", "Birinchi ot chiqdi, e5 ga hujum."], ["Nc6", "Qora ham ot chiqardi."], ["Bc4", "Fil f7 ga qaramoqda."], ["Bc5", "Qora ham filni chiqardi."], ["c3", "d4 ga tayyorgarlik."], ["Nf6", "Qora ikkinchi otni chiqardi."], ["d3", "Piyoda donalarga joy ochdi."], ["d6", "Qora e5 ni mustahkamladi."], ["O-O", "Oq rokirovka qildi."], ["O-O", "Ikkala tomon rivojlandi."]], "b": [["e4", "Markaz piyodasi."], ["e5", "Qora javob berdi."], ["Qh5", "Farzin erta chiqdi: e5 ga hujum qilmoqda."], ["Nc6", "Qora e5 ni himoyalab, ot chiqardi."], ["Bc4", "Oq filni chiqardi."], ["g6", "Qora farzinga hujum qildi."], ["Qf3", "Farzin ikkinchi marta yurdi: oq vaqt yo‘qotdi."], ["Nf6", "Qora donalarini rivojlantirib boryapti, oq farzini esa haydalyapti."]]};
+STR[2].d={"g": [["e4", "Markaz piyodasi."], ["e5", "Qora javob berdi."], ["Nf3", "Ot chiqdi."], ["Nc6", "Qora ham ot chiqardi."], ["Bc4", "Fil chiqdi."], ["Bc5", "Qora fili chiqdi."], ["O-O", "Oq shoh xavfsiz joyda, rux o‘yinda."], ["Nf6", "Qora ot chiqardi."], ["d3", "Markaz mustahkamlandi."], ["O-O", "Qora ham shohni xavfsizlikka oldi."]], "b": [["e4", "Markaz piyodasi."], ["e5", "Qora javob berdi."], ["Nf3", "Ot chiqdi."], ["Nc6", "Qora ham ot chiqardi."], ["Bc4", "Fil f7 ga qaramoqda."], ["Nf6", "Qora hali rokirovka qilmadi."], ["Ng5", "f7 ga ikkinchi hujum."], ["d5", "Qora f7 ni himoyalaydi."], ["exd5", "Piyoda almashuvi."], ["Nxd5", "Xavfli: qora shohi markazda qoladi."], ["Nxf7", "Qurbonlik: shohni markazga chiqaryapti."], ["Kxf7", "Shoh olishga majbur."], ["Qf3", "Shohga shoh! Qora shoh xavfsiz emas."], ["Ke6", "Qora shohi markazda: hujumga ochiq."]]};
+STR[3].d={"g": [["e4", "Markaz piyodasi."], ["c5", "Qora Sitsiliya himoyasi."], ["Nf3", "Ot chiqdi."], ["Nc6", "Qora ot chiqardi."], ["d4", "Markazni ochish."], ["cxd4", "Piyoda almashuvi."], ["Nxd4", "Ot markazda."], ["Nf6", "Qora e4 ga hujum qilmoqda."], ["Nc3", "Ot c3 ga: d5 katagiga qaraydi."], ["e5", "Qora e5 bilan d5 katagini zaiflashtirdi: endi uni qora piyodasi hujum qila olmaydi."], ["Ndb5", "Ot b5 ga: d6 ni nishonga oladi va d5 ga yo‘l ochadi."], ["d6", "Qora d6 ni himoyaladi."], ["Nd5", "Forpost! d5 dagi otni qora piyodalari haydab sololmaydi: u uzoq vaqt kuchli bo‘lib turadi."]]};
+EASY[0].d={"g": [["e4", "Oq markazga piyoda qo‘ydi."], ["e5", "Qora ham markazni oladi."], ["Qh5", "Oq farzinni erta chiqardi. 3 savol: rakib nimaga tahdid solmoqda? Mening himoyasiz donam bormi?"], ["Nc6", "Qora e5 piyodasini himoyaladi — tahdidni ko‘rdi."], ["Bc4", "Endi f7 ga ikkita hujum: Qxf7 mat tahdidi!"], ["g6", "Qora tahdidni payqadi va farzinga hujum qildi."], ["Qf3", "Oq farzini chekindi — tempo yo‘qotdi."], ["Nf6", "Qora xavfsiz rivojlanmoqda."]], "b": [["e4", "Oq markazga piyoda qo‘ydi."], ["e5", "Qora ham markazni oladi."], ["Qh5", "Oq farzinni erta chiqardi."], ["Nc6", "Qora e5 ni himoyaladi."], ["Bc4", "f7 ga ikki hujum: mat tahdidi bor!"], ["Nf6", "Xato! Qora tahdidni tekshirmadi."], ["Qxf7", "Mat! f7 piyodasi himoyasiz edi."]]};
+EASY[4].d={"g": [["e4", "Oq markazga piyoda qo‘ydi."], ["e5", "Qora ham markazni oladi."], ["Qh5", "Oq farzinni erta chiqardi. 3 savol: rakib nimaga tahdid solmoqda? Mening himoyasiz donam bormi?"], ["Nc6", "Qora e5 piyodasini himoyaladi — tahdidni ko‘rdi."], ["Bc4", "Endi f7 ga ikkita hujum: Qxf7 mat tahdidi!"], ["g6", "Qora tahdidni payqadi va farzinga hujum qildi."], ["Qf3", "Oq farzini chekindi — tempo yo‘qotdi."], ["Nf6", "Qora xavfsiz rivojlanmoqda."]], "b": [["e4", "Oq markazga piyoda qo‘ydi."], ["e5", "Qora ham markazni oladi."], ["Qh5", "Oq farzinni erta chiqardi."], ["Nc6", "Qora e5 ni himoyaladi."], ["Bc4", "f7 ga ikki hujum: mat tahdidi bor!"], ["Nf6", "Xato! Qora tahdidni tekshirmadi."], ["Qxf7", "Mat! f7 piyodasi himoyasiz edi."]]};
+const DEMOHTML=`<div id="demo" class="card" style="display:none;margin-bottom:12px;border-width:2px"><b id="dt"></b><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px"><div style="flex:none;width:min(100%,380px)"><div class="mb" id="dbd"></div><div class="row"><button data-a="r">⏮ Boshiga</button><button data-a="p">◀ Oldingi</button><button data-a="pl" class="pri" id="dpl">▶ Boshlash</button><button data-a="n">Keyingi ▶</button></div></div><div style="flex:1;min-width:220px"><div id="dcap" style="font-size:15px"></div></div></div></div>`;
+let DM={g:null,mv:[],i:0,tm:null};
+function dStop(){clearInterval(DM.tm);DM.tm=null;const b=$("#dpl");if(b)b.textContent=DM.mv.length&&DM.i>=DM.mv.length?"↻ Qayta":"▶ Davom"}
+function dBuild(n){DM.g=new Chess();for(let i=0;i<n;i++)DM.g.move(DM.mv[i][0])}
+function dRender(anim){const el=$("#dbd");el.innerHTML="";const bd=DM.g.board(),h=DM.g.history({verbose:true}),lm=h[h.length-1];
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){const n=sq(r,f),p=bd[r][f],d=document.createElement("div");
+  d.className="sq "+((r+f)%2?"d":"l")+(lm&&(lm.from===n||lm.to===n)?" last":"");d.dataset.s=n;
+  if(p){const s=document.createElement("span");s.className=p.color==="w"?"pw":"pb";s.textContent=PC[p.type];s.style.position="relative";s.style.zIndex=2;d.append(s)}el.append(d)}
+ if(anim&&lm){const a=el.querySelector(`[data-s="${lm.from}"]`).getBoundingClientRect(),t=el.querySelector(`[data-s="${lm.to}"]`),p=t.firstChild,b=t.getBoundingClientRect();
+  if(p){p.style.transition="none";p.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`;p.offsetWidth;p.style.transition="transform .7s ease";p.style.transform="none"}}}
+function dCap(){const i=DM.i,m=DM.mv[i-1];let t=i?`<b>${Math.ceil(i/2)}${i%2?".":"..."} ${m[0]}</b><br>${m[1]}`:"Namuna boshlanishi. «Boshlash» ni bosing.";
+ if(i&&i===DM.mv.length)t+=`<hr><b>${DM.g.in_checkmate()?"Mat! ":""}Namuna tugadi.</b>`;
+ $("#dcap").innerHTML=t+`<div class="sm" style="margin-top:8px">${i}/${DM.mv.length} yurish</div>`}
+function dNext(){if(DM.i>=DM.mv.length){dStop();return}DM.g.move(DM.mv[DM.i][0]);DM.i++;dRender(true);dCap();if(DM.i>=DM.mv.length)dStop()}
+function dPlay(){dStop();$("#dpl").textContent="⏸ To‘xtatish";dNext();if(DM.i<DM.mv.length)DM.tm=setInterval(dNext,2600)}
+function demoOpen(k){const[nm,ix,t]=k.split("|"),s=(nm==="STR"?STR:EASY)[+ix];dStop();DM.mv=s.d[t];
+ $("#demo").style.display="block";$("#demo").style.borderColor=t==="g"?"#1f9d6b":"#c0392b";
+ $("#dt").innerHTML=`${s.t} — <span class="tag ${t==="g"?"c0":"c5"}">${t==="g"?"To‘g‘ri usul":"Qilmasa nima bo‘ladi"}</span>`;
+ DM.i=0;dBuild(0);dRender(false);dCap();$("#demo").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(dPlay,500)}
+function dAct(a){if(a==="pl"){if(DM.tm){dStop();return}if(DM.i>=DM.mv.length){DM.i=0;dBuild(0);dRender(false);dCap()}dPlay();return}
+ dStop();if(a==="n")dNext();if(a==="p"&&DM.i>0){DM.i--;dBuild(DM.i);dRender(false);dCap()}if(a==="r"){DM.i=0;dBuild(0);dRender(false);dCap()}}
+function secHtml(a,nm){return a.map((x,k)=>`<details class="card st"><summary><b>${x.t}</b></summary><p><b>Maqsad:</b> ${x.g}</p><ol>${x.s.map(y=>`<li>${y}</li>`).join("")}</ol><p><b>Odatiy xato:</b> ${x.e}</p>${x.l?`<button data-l="${x.l}">▶ Doskada ko‘rsatish</button>`:""} ${x.d&&x.d.g?`<button data-d="${nm}|${k}|g" style="border-color:#1f9d6b">🎬 To‘g‘ri usul (jonli)</button>`:""} ${x.d&&x.d.b?`<button data-d="${nm}|${k}|b" style="border-color:#c0392b">🎬 Qilmasa nima bo‘ladi</button>`:""}</details>`).join("")}
+function tab(n){document.querySelector(".app").style.display=n?"none":"";$("#sv").style.display=n?"block":"none";
+ if(n===1)$("#sv").innerHTML=`<h2>Strategiyalar</h2><div class="sub">Har biri: maqsad, qadamma-qadam ko‘rsatma, odatiy xato va (mavjud bo‘lsa) doskada namuna.</div>`+secHtml(STR,"STR");
+ if(n===2)$("#sv").innerHTML=`<h2>Oson strategiyalar</h2><div class="sub">Yangi boshlovchilar va oddiy rejim uchun sodda, eslab qolish oson qoidalar.</div>`+secHtml(EASY,"EASY");
+ [0,1,2].forEach(i=>$("#t"+i).className=i===n?"pri":"");dStop();if(n)$("#sv").insertAdjacentHTML("afterbegin",DEMOHTML)}
+function showLine(l){G.reset();sel=null;hintMv=null;redo=[];for(const m of l.split(" "))if(!G.move(m))break;
+ const n=G.history().length;cls=new Array(n);plies=new Array(n);loss=new Array(n);tab(0);render();update();pump()}
+[0,1,2].forEach(i=>$("#t"+i).onclick=()=>tab(i));
+$("#sv").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.l)showLine(b.dataset.l);if(b&&b.dataset.d)demoOpen(b.dataset.d);if(b&&b.dataset.a)dAct(b.dataset.a)};
+/* ---- Telegram Mini App ---- */
+(function(){const tg=window.Telegram&&window.Telegram.WebApp;
+ if(!tg||tg.platform==="unknown")return;
+ const v=x=>tg.isVersionAtLeast(x);
+ function theme(){const r=document.documentElement;r.dataset.theme=tg.colorScheme==="dark"?"dark":"light";paint()}
+ function paint(){const bg=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  if(v("6.1")){tg.setBackgroundColor(bg);tg.setHeaderColor(v("6.9")?bg:"bg_color")}
+  if(v("7.10"))tg.setBottomBarColor(bg)}
+ theme();tg.onEvent("themeChanged",theme);
+ $("#bTheme").addEventListener("click",paint);
+ tg.ready();tg.expand();
+ if(v("7.7"))tg.disableVerticalSwipes();
+ if(v("6.2"))tg.enableClosingConfirmation();
+})();
+render();initEngine();
+</script></body></html>
